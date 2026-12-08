@@ -55,7 +55,9 @@ def prepare_data():
         "final_score",
         "exam_score",
         "assignment_score",
-        "performance_level"
+        "performance_level",
+        "passed",
+        "performance_category"
     ]
 
     X = df.drop(
