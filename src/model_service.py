@@ -1,9 +1,8 @@
 """UI-facing model service.
 
-The service reuses the project's existing data-preparation and training
-functions exactly as they are. It only adds Streamlit caching and computes the
-same standard metrics in memory so the pages can display them without writing
-files or changing any ML module.
+The service reuses the project's data-preparation and training functions as
+they are. It only adds Streamlit caching and computes the same standard metrics
+in memory so the pages can display them without writing files.
 """
 
 from __future__ import annotations

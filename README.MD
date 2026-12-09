@@ -115,11 +115,17 @@ The preprocessing steps include:
 - Handling missing categorical values using most-frequent imputation.
 - Scaling numerical features using StandardScaler.
 - Encoding categorical features using OneHotEncoder.
+- Selecting a small set of the most informative transformed features inside each model pipeline.
 - Splitting the dataset into training and testing sets.
 
 The dataset is divided using an 80% training and 20% testing split, with `random_state=42`.
 
 The preprocessing transformations are fitted within Scikit-learn pipelines to avoid fitting transformations on the test data.
+
+Model hyperparameters (regularisation strength, KNN neighbourhood size,
+random-forest settings) and the number of selected features were tuned with
+5-fold cross-validation on the training split; the held-out test split is used
+only for final reporting.
 
 ### Target Leakage Prevention
 
