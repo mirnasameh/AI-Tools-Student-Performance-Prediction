@@ -505,15 +505,18 @@ def render_regression_page() -> None:
     with st.expander("Prediction notes & methodology"):
         st.markdown(
             f"""
-            - **Models:** the project's existing Linear Regression and Random Forest
-              regression pipelines are reused unchanged.
+            - **Models:** the project's Linear Regression and Random Forest
+              pipelines are reused with in-pipeline feature selection and
+              CV-tuned hyperparameters.
             - **Inputs:** 25 features covering student profile, study habits, AI usage and
               prior academic performance. Target/outcome columns are excluded by the
               existing regression data preparation.
             - **Split:** 80/20 train–test split ({bundle['train_size']:,} train /
               {test_size:,} test), using the project's existing preparation function.
+            - **Tuning:** the five selected features and model hyperparameters were
+              chosen by 5-fold cross-validation on the training split only; the test
+              split is used only for final reporting.
             - **Metrics:** MAE and MSE are computed in memory on the test split.
-              No ML or evaluation module has been modified.
             - **Advanced indicators:** accuracy rating, satisfaction and time saved are
               mostly imputed from a 288-row side file, so they remain in an optional
               section and default to training medians.

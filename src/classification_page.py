@@ -292,17 +292,20 @@ def render_classification_page() -> None:
     with st.expander("Classification notes & methodology"):
         st.markdown(
             f"""
-            - **Models:** the project's existing Logistic Regression and KNN
-              classification pipelines are reused unchanged.
+            - **Models:** the project's Logistic Regression and KNN
+              classification pipelines are reused with in-pipeline feature
+              selection and CV-tuned hyperparameters.
             - **Target:** Low = `final_score` < 60, Average = 60 to < 80,
               High = `final_score` ≥ 80. The dataset's legacy
               `performance_category` column is not used.
             - **Data split:** 80/20 stratified train–test split
               ({bundle['train_size']:,} train / {test_size:,} test), using the
               project's existing preparation function.
+            - **Tuning:** the selected features, regularisation strength and KNN
+              neighbourhood size were chosen by 5-fold cross-validation on the
+              training split only; the test split is used only for final reporting.
             - **Metrics:** accuracy plus weighted precision, recall and F1,
-              computed in memory on the test predictions. No ML or evaluation
-              module has been modified.
+              computed in memory on the test predictions.
             - **Confusion matrix:** rows are actual classes and columns are
               predicted classes, in the order Low, Average, High.
             """
