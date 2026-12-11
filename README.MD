@@ -70,7 +70,6 @@ The target variable is `performance_level`, created from `final_score` using the
 - Precision
 - Recall
 - F1-score
-- Confusion Matrix
 
 The models are compared to evaluate their ability to classify students into the correct performance categories.
 
@@ -155,7 +154,7 @@ AI-Tools-Student-Performance-Prediction/
 │   ├── model_service.py            # cached training/evaluation of the existing models
 │   ├── dashboard_page.py           # dashboard / home page
 │   ├── regression_page.py          # interactive final-score prediction
-│   ├── classification_page.py      # performance-level evaluation
+│   ├── classification_page.py      # interactive performance-level prediction
 │   │
 │   ├── data_preparation.py
 │   ├── logistic_regression.py
@@ -198,9 +197,10 @@ statistics, metrics and predictions.
 - **Regression** — adjust a student profile in a form and predict `final_score`
   with either Linear Regression or Random Forest. Shows MAE/MSE on the held-out
   test split, a model-comparison table and an actual-vs-predicted scatter plot.
-- **Classification** — accuracy, weighted precision/recall/F1, confusion matrix,
-  test-set class balance and a side-by-side comparison of Logistic Regression
-  and KNN.
+- **Classification** — adjust a student profile in a form and predict
+  `performance_level` (Low, Average, or High) with either Logistic Regression
+  or KNN. Shows accuracy and weighted precision/recall/F1 on the held-out test
+  split along with a side-by-side comparison of both classifiers.
 
 All metrics are computed live from the dataset at load time; none are hard-coded.
 Performance bands follow the project definition: **Low < 60**, **Average 60 to < 80**,
@@ -243,7 +243,7 @@ python src/regression_main.py
 - `accuracy_rating`, `satisfaction_score` and `time_saved_hours_per_week` come
   from a 288-row side file merged onto the 8,000 students and are therefore
   mostly imputed. They are kept out of the dashboard's headline charts and
-  exposed only as optional inputs on the regression page.
+  exposed only as optional inputs on the regression and classification pages.
 - The classification target used throughout the project (`performance_level`)
   is derived from `final_score`; the legacy `performance_category` column uses a
   different scheme and is not used.

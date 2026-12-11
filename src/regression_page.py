@@ -13,15 +13,14 @@ from model_service import (
     get_regression_bundle,
 )
 from ui_theme import (
-    MUTED,
     PRIMARY,
     SECONDARY,
-    TEXT,
     format_num,
     kpi_card,
     performance_level,
-    render_chart,
+    render_chart_card,
     render_kpi_grid,
+    render_page_footer,
     render_page_header,
     render_result_card,
     render_result_placeholder,
@@ -59,7 +58,7 @@ def _actual_vs_predicted_figure(
             marker=dict(
                 color=PRIMARY,
                 size=6,
-                opacity=0.55,
+                opacity=0.58,
                 line=dict(width=0),
             ),
             hovertemplate=(
@@ -75,14 +74,13 @@ def _actual_vs_predicted_figure(
             y=[low, high],
             mode="lines",
             name="Perfect prediction",
-            line=dict(color=SECONDARY, width=1.5, dash="dash"),
+            line=dict(color=SECONDARY, width=1.6, dash="dash"),
             hoverinfo="skip",
         )
     )
     style_figure(
         fig,
-        title=f"Actual vs. predicted · {model_name}",
-        height=420,
+        height=355,
         show_legend=True,
         x_grid=True,
         y_grid=True,
@@ -114,16 +112,30 @@ def render_regression_page() -> None:
         ],
     )
 
-    model_name = st.radio(
-        "Regression model",
-        REGRESSION_MODELS,
-        horizontal=True,
-        help="Both models are trained on the same existing preprocessing pipeline.",
-    )
-    st.caption(
-        "Model metrics below are measured on the held-out 20% test split; "
-        "prediction uses the same fitted pipeline as training."
-    )
+    with st.container(border=True, key="model_toolbar_reg"):
+        tb_left, tb_right = st.columns([1.15, 1], vertical_alignment="center")
+        with tb_left:
+            st.markdown(
+                """
+                <div class="studio-title">Regression Model</div>
+                <div class="studio-sub">Metrics are measured on the held-out 20% test split; prediction uses the fitted pipeline.</div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with tb_right:
+            model_name = (
+                st.segmented_control(
+                    "Regression model",
+                    REGRESSION_MODELS,
+                    default=REGRESSION_MODELS[0],
+                    selection_mode="single",
+                    required=True,
+                    label_visibility="collapsed",
+                    key="regression_model_select",
+                    width="stretch",
+                )
+                or REGRESSION_MODELS[0]
+            )
 
     defaults: dict = {}
     for column in x_train.columns:
@@ -200,152 +212,177 @@ def render_regression_page() -> None:
             help=help_text,
         )
 
-    left, right = st.columns([1.55, 1], gap="large")
+    left, right = st.columns([1.45, 1], gap="large")
 
     with left:
         with st.form("regression_prediction_form"):
-            _form_section(
-                "Student profile",
-                "Basic demographic information about the student.",
+            st.markdown(
+                f"""
+                <div class="studio-head">
+                    <div>
+                        <div class="studio-title">Student Profile Studio</div>
+                        <div class="studio-sub">Configure features across the four tabs below, then run inference.</div>
+                    </div>
+                    <span class="studio-pill">{len(x_train.columns)} Features</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            profile_cols = st.columns(3)
-            with profile_cols[0]:
-                age = range_slider("Age", "age", step=1, integer=True)
-            with profile_cols[1]:
-                gender = categorical_selectbox("Gender", "gender")
-            with profile_cols[2]:
-                grade_level = categorical_selectbox(
-                    "Grade level",
-                    "grade_level",
-                    preferred=["10th", "11th", "12th", "1st Year", "2nd Year", "3rd Year"],
-                )
 
-            _form_section(
-                "Study & engagement",
-                "Daily habits and classroom engagement signals.",
+            tab_profile, tab_ai, tab_prior, tab_survey = st.tabs(
+                [
+                    "Profile & Habits",
+                    "AI Usage",
+                    "Academic History",
+                    "Survey Indicators",
+                ]
             )
-            study_cols = st.columns(2)
-            with study_cols[0]:
-                study_hours = range_slider(
-                    "Study hours / day",
-                    "study_hours_per_day",
-                    step=0.1,
-                )
-                consistency = range_slider(
-                    "Study consistency index",
-                    "study_consistency_index",
-                    step=0.1,
-                )
-                sleep_hours = range_slider(
-                    "Sleep hours / night",
-                    "sleep_hours",
-                    step=0.1,
-                )
-                tutoring_hours = range_slider(
-                    "Tutoring hours / week",
-                    "tutoring_hours",
-                    step=0.1,
-                )
-            with study_cols[1]:
-                attendance = range_slider(
-                    "Attendance %",
-                    "attendance_percentage",
-                    step=1,
-                    integer=True,
-                )
-                social_hours = range_slider(
-                    "Social media hours / day",
-                    "social_media_hours",
-                    step=0.1,
-                )
-                participation = range_slider(
-                    "Class participation score",
-                    "class_participation_score",
-                    step=1,
-                    integer=True,
-                )
 
-            _form_section(
-                "AI usage",
-                "Adoption, intensity and governance of AI tool use.",
-            )
-            ai_cols = st.columns(2)
-            with ai_cols[0]:
-                uses_ai = st.toggle(
-                    "Uses AI tools",
-                    value=bool(defaults["uses_ai"] >= 0.5),
-                    help="Whether the student reports using AI tools for study.",
+            with tab_profile:
+                _form_section(
+                    "Student profile",
+                    "Basic demographic information about the student.",
                 )
-                ai_time = range_slider(
-                    "AI usage time (minutes / day)",
-                    "ai_usage_time_minutes",
-                    step=1,
-                    integer=True,
-                )
-                ai_dependency = range_slider(
-                    "AI dependency score",
-                    "ai_dependency_score",
-                    step=1,
-                    integer=True,
-                )
-                ai_generated = range_slider(
-                    "AI-generated content %",
-                    "ai_generated_content_percentage",
-                    step=1,
-                    integer=True,
-                )
-            with ai_cols[1]:
-                ai_tools = categorical_selectbox("AI tools used", "ai_tools_used")
-                ai_purpose = categorical_selectbox(
-                    "AI usage purpose", "ai_usage_purpose"
-                )
-                ai_prompts = range_slider(
-                    "AI prompts / week",
-                    "ai_prompts_per_week",
-                    step=1,
-                    integer=True,
-                )
-                ai_ethics = range_slider(
-                    "AI ethics score",
-                    "ai_ethics_score",
-                    step=1,
-                    integer=True,
-                )
+                profile_cols = st.columns(3)
+                with profile_cols[0]:
+                    age = range_slider("Age", "age", step=1, integer=True)
+                with profile_cols[1]:
+                    gender = categorical_selectbox("Gender", "gender")
+                with profile_cols[2]:
+                    grade_level = categorical_selectbox(
+                        "Grade level",
+                        "grade_level",
+                        preferred=["10th", "11th", "12th", "1st Year", "2nd Year", "3rd Year"],
+                    )
 
-            _form_section(
-                "Prior academic performance",
-                "Signals from previous assessments and learning progress.",
-            )
-            prior_cols = st.columns(2)
-            with prior_cols[0]:
-                last_exam = range_slider(
-                    "Last exam score",
-                    "last_exam_score",
-                    step=1,
-                    integer=True,
+                _form_section(
+                    "Study & engagement",
+                    "Daily habits and classroom engagement signals.",
                 )
-                concept = range_slider(
-                    "Concept understanding score",
-                    "concept_understanding_score",
-                    step=1,
-                    integer=True,
-                )
-            with prior_cols[1]:
-                assignment = range_slider(
-                    "Assignment average",
-                    "assignment_scores_avg",
-                    step=0.1,
-                )
-                improvement = range_slider(
-                    "Improvement rate",
-                    "improvement_rate",
-                    step=0.5,
-                )
+                study_cols = st.columns(2)
+                with study_cols[0]:
+                    study_hours = range_slider(
+                        "Study hours / day",
+                        "study_hours_per_day",
+                        step=0.1,
+                    )
+                    consistency = range_slider(
+                        "Study consistency index",
+                        "study_consistency_index",
+                        step=0.1,
+                    )
+                    sleep_hours = range_slider(
+                        "Sleep hours / night",
+                        "sleep_hours",
+                        step=0.1,
+                    )
+                    tutoring_hours = range_slider(
+                        "Tutoring hours / week",
+                        "tutoring_hours",
+                        step=0.1,
+                    )
+                with study_cols[1]:
+                    attendance = range_slider(
+                        "Attendance %",
+                        "attendance_percentage",
+                        step=1,
+                        integer=True,
+                    )
+                    social_hours = range_slider(
+                        "Social media hours / day",
+                        "social_media_hours",
+                        step=0.1,
+                    )
+                    participation = range_slider(
+                        "Class participation score",
+                        "class_participation_score",
+                        step=1,
+                        integer=True,
+                    )
 
-            with st.expander("Advanced survey indicators (mostly imputed)"):
-                st.caption(
-                    "These fields come from the 288-row AI survey merged onto the "
-                    "dataset and are mostly imputed. Defaults use the training median."
+            with tab_ai:
+                _form_section(
+                    "AI usage",
+                    "Adoption, intensity and governance of AI tool use.",
+                )
+                ai_cols = st.columns(2)
+                with ai_cols[0]:
+                    uses_ai = st.toggle(
+                        "Uses AI tools",
+                        value=bool(defaults["uses_ai"] >= 0.5),
+                        help="Whether the student reports using AI tools for study.",
+                    )
+                    ai_time = range_slider(
+                        "AI usage time (minutes / day)",
+                        "ai_usage_time_minutes",
+                        step=1,
+                        integer=True,
+                    )
+                    ai_dependency = range_slider(
+                        "AI dependency score",
+                        "ai_dependency_score",
+                        step=1,
+                        integer=True,
+                    )
+                    ai_generated = range_slider(
+                        "AI-generated content %",
+                        "ai_generated_content_percentage",
+                        step=1,
+                        integer=True,
+                    )
+                with ai_cols[1]:
+                    ai_tools = categorical_selectbox("AI tools used", "ai_tools_used")
+                    ai_purpose = categorical_selectbox(
+                        "AI usage purpose", "ai_usage_purpose"
+                    )
+                    ai_prompts = range_slider(
+                        "AI prompts / week",
+                        "ai_prompts_per_week",
+                        step=1,
+                        integer=True,
+                    )
+                    ai_ethics = range_slider(
+                        "AI ethics score",
+                        "ai_ethics_score",
+                        step=1,
+                        integer=True,
+                    )
+
+            with tab_prior:
+                _form_section(
+                    "Prior academic performance",
+                    "Signals from previous assessments and learning progress.",
+                )
+                prior_cols = st.columns(2)
+                with prior_cols[0]:
+                    last_exam = range_slider(
+                        "Last exam score",
+                        "last_exam_score",
+                        step=1,
+                        integer=True,
+                    )
+                    concept = range_slider(
+                        "Concept understanding score",
+                        "concept_understanding_score",
+                        step=1,
+                        integer=True,
+                    )
+                with prior_cols[1]:
+                    assignment = range_slider(
+                        "Assignment average",
+                        "assignment_scores_avg",
+                        step=0.1,
+                    )
+                    improvement = range_slider(
+                        "Improvement rate",
+                        "improvement_rate",
+                        step=0.5,
+                    )
+
+            with tab_survey:
+                _form_section(
+                    "Advanced survey indicators (mostly imputed)",
+                    "Fields from the 288-row AI survey merged onto the dataset; defaults use training medians.",
                 )
                 advanced_cols = st.columns(2)
                 with advanced_cols[0]:
@@ -365,6 +402,11 @@ def render_regression_page() -> None:
                         index=accuracy_index,
                         format_func=lambda value: f"{value:.1f}",
                     )
+                    time_saved = range_slider(
+                        "Time saved with AI (hours / week)",
+                        "time_saved_hours_per_week",
+                        step=0.1,
+                    )
                 with advanced_cols[1]:
                     satisfaction = range_slider(
                         "AI satisfaction score",
@@ -372,14 +414,9 @@ def render_regression_page() -> None:
                         step=1,
                         integer=True,
                     )
-                time_saved = range_slider(
-                    "Time saved with AI (hours / week)",
-                    "time_saved_hours_per_week",
-                    step=0.1,
-                )
 
             submitted = st.form_submit_button(
-                "⚡ Predict final score",
+                "Predict Final Score",
                 type="primary",
                 width="stretch",
             )
@@ -412,14 +449,23 @@ def render_regression_page() -> None:
         "time_saved_hours_per_week": time_saved,
     }
 
+    if submitted:
+        st.session_state["regression_last_overrides"] = overrides
+
+    active_overrides = (
+        overrides
+        if submitted
+        else st.session_state.get("regression_last_overrides")
+    )
+
     selected_metrics = metrics[model_name]
     mae = float(selected_metrics["mae"])
     mse = float(selected_metrics["mse"])
 
     predicted_score: float | None = None
-    if submitted:
+    if active_overrides is not None:
         try:
-            row = build_regression_row(x_train, overrides)
+            row = build_regression_row(x_train, active_overrides)
             predicted_score = float(bundle["models"][model_name].predict(row)[0])
         except Exception as exc:  # pragma: no cover - defensive UI guard
             st.error(f"Prediction could not be completed: {exc}")
@@ -438,14 +484,14 @@ def render_regression_page() -> None:
         render_kpi_grid(
             [
                 kpi_card(
-                    "📉",
+                    "mae",
                     "MAE",
                     format_num(mae),
                     "Mean absolute error",
                     SECONDARY,
                 ),
                 kpi_card(
-                    "📐",
+                    "mse",
                     "MSE",
                     format_num(mse),
                     "Mean squared error",
@@ -476,7 +522,7 @@ def render_regression_page() -> None:
         for name in metrics
     ]
 
-    table_col, chart_col = st.columns([1, 1.55], gap="large")
+    table_col, chart_col = st.columns([1, 1.45], gap="large")
     with table_col:
         render_table_card(
             "Regression model comparison",
@@ -490,16 +536,20 @@ def render_regression_page() -> None:
             ),
         )
     with chart_col:
-        render_chart(
+        render_chart_card(
             _actual_vs_predicted_figure(
                 bundle["y_test"],
                 selected_metrics["predictions"],
                 model_name,
             ),
+            title=f"Actual vs. predicted · {model_name}",
+            tag="Diagnostics",
             caption=(
                 "Points closer to the dashed diagonal indicate more accurate "
-                f"predictions for {model_name}. The plot uses all {test_size:,} test students."
+                f"predictions for {model_name}. Uses all {test_size:,} test students."
             ),
+            key="reg_diag",
+            accent=SECONDARY,
         )
 
     with st.expander("Prediction notes & methodology"):
@@ -518,11 +568,11 @@ def render_regression_page() -> None:
               split is used only for final reporting.
             - **Metrics:** MAE and MSE are computed in memory on the test split.
             - **Advanced indicators:** accuracy rating, satisfaction and time saved are
-              mostly imputed from a 288-row side file, so they remain in an optional
-              section and default to training medians.
+              mostly imputed from a 288-row side file, so they remain in a dedicated
+              tab and default to training medians.
             """
         )
 
-    st.caption(
+    render_page_footer(
         "Regression · Predictions use the project's existing preprocessing and trained models."
     )

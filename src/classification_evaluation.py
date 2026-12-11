@@ -1,15 +1,12 @@
 
 import os
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
     recall_score,
     f1_score,
-    confusion_matrix,
     classification_report
 )
 
@@ -58,40 +55,6 @@ def evaluate_model(model, X_test, y_test, model_name):
             zero_division=0
         )
     )
-
-    # Create confusion matrix
-    cm = confusion_matrix(
-        y_test,
-        predictions,
-        labels=["Low", "Average", "High"]
-    )
-
-    os.makedirs("results/figures", exist_ok=True)
-
-    plt.figure(figsize=(7, 5))
-
-    sns.heatmap(
-        cm,
-        annot=True,
-        fmt="d",
-        cmap="Blues",
-        xticklabels=["Low", "Average", "High"],
-        yticklabels=["Low", "Average", "High"]
-    )
-
-    plt.title(f"{model_name} - Confusion Matrix")
-    plt.xlabel("Predicted Performance")
-    plt.ylabel("Actual Performance")
-
-    plt.tight_layout()
-
-    filename = model_name.lower().replace(" ", "_")
-
-    plt.savefig(
-        f"results/figures/{filename}_confusion_matrix.png"
-    )
-
-    plt.close()
 
     return {
         "Model": model_name,

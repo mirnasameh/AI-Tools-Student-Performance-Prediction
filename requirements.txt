@@ -7,7 +7,6 @@ joblib==1.6.0
 
 # Visualization dependencies
 matplotlib==3.11.2
-seaborn==0.13.2
 
 # Streamlit application dependencies
 streamlit==1.68.0
