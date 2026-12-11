@@ -14,23 +14,23 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 # Palette (matches .streamlit/config.toml)
 # ---------------------------------------------------------------------------
-BG = "#04060D"
-SIDEBAR_BG = "#070A12"
-CARD_BG = "#0B101D"
-CARD_ELEVATED = "#10172A"
-PRIMARY = "#8B5CF6"
-PRIMARY_BRIGHT = "#A78BFA"
-SECONDARY = "#22D3EE"
-TEXT = "#F8FAFC"
-MUTED = "#8A98B1"
-BORDER = "#161F33"
+BG = "#090B10"
+SIDEBAR_BG = "#0C0F16"
+CARD_BG = "#111520"
+CARD_ELEVATED = "#171C2B"
+PRIMARY = "#7C6AF2"
+PRIMARY_BRIGHT = "#A599F8"
+SECONDARY = "#4AB8C4"
+TEXT = "#F3F4F6"
+MUTED = "#94A3B8"
+BORDER = "#1E2433"
 
-GREEN = "#34D399"
-AMBER = "#FBBF24"
-RED = "#F87171"
-PINK = "#F472B6"
-VIOLET = "#A78BFA"
-SLATE = "#64748B"
+GREEN = "#34B387"
+AMBER = "#D99B38"
+RED = "#D96B70"
+PINK = "#4E9AA8"
+VIOLET = "#6B7FD7"
+SLATE = "#475569"
 
 PERFORMANCE_LEVELS = ["Low", "Average", "High"]
 PERFORMANCE_COLORS = {
@@ -44,64 +44,67 @@ PERFORMANCE_BAND_RANGES = {
     "High": "final_score ≥ 80",
 }
 
-PLOTLY_FONT = "'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif"
+PLOTLY_FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 CHART_COLORWAY = [PRIMARY, SECONDARY, VIOLET, AMBER, GREEN, PINK, SLATE]
 
 _SVG_ICONS: dict[str, str] = {
     "students": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/>'
-        '<path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>'
+        '<circle cx="9" cy="7" r="4"/>'
+        '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/>'
+        '<path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
     ),
     "ai": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/>'
-        '<path d="M5 19l1-2.5L8.5 15.5 6 14.5 5 12l-1 2.5L1.5 15.5 4 16.5z"/>'
-        '<path d="M19 19l.7-1.7L21.5 16.5l-1.8-.8L19 14l-.7 1.7-1.8.8 1.8.8z"/></svg>'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<rect x="4" y="4" width="16" height="16" rx="2"/>'
+        '<rect x="9" y="9" width="6" height="6"/>'
+        '<path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>'
     ),
     "score": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
         '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>'
         '<polyline points="16 7 22 7 22 13"/></svg>'
     ),
     "check": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
         '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>'
         '<polyline points="22 4 12 14.01 9 11.01"/></svg>'
     ),
     "award": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
         '<circle cx="12" cy="8" r="6"/>'
         '<path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>'
     ),
     "mae": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
         '<path d="M3 3v18h18"/>'
         '<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>'
     ),
     "mse": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
         '<rect x="3" y="3" width="18" height="18" rx="2"/>'
         '<path d="M3 9h18M9 21V9"/></svg>'
     ),
     "target": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        '<circle cx="12" cy="12" r="10"/>'
-        '<circle cx="12" cy="12" r="6"/>'
-        '<circle cx="12" cy="12" r="2"/></svg>'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="9"/>'
+        '<circle cx="12" cy="12" r="5"/>'
+        '<circle cx="12" cy="12" r="1.5"/></svg>'
     ),
     "spark": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M3 3v18h18"/>'
+        '<path d="M7 14l4-4 4 3 5-6"/></svg>'
     ),
 }
 
@@ -150,7 +153,7 @@ def style_figure(
     fig: go.Figure,
     *,
     title: str | None = None,
-    height: int = 340,
+    height: int = 310,
     show_legend: bool = False,
     x_grid: bool = False,
     y_grid: bool = True,
@@ -164,7 +167,7 @@ def style_figure(
                 xanchor="left",
                 y=0.96,
                 yanchor="top",
-                font=dict(family=PLOTLY_FONT, size=14, color=TEXT, weight=700),
+                font=dict(family=PLOTLY_FONT, size=13.5, color=TEXT, weight=600),
             )
         )
 
@@ -172,13 +175,13 @@ def style_figure(
         template=None,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family=PLOTLY_FONT, size=12, color=TEXT),
+        font=dict(family=PLOTLY_FONT, size=11.5, color=TEXT),
         height=height,
         margin=dict(
-            l=12,
-            r=14,
-            t=46 if title else 16,
-            b=14,
+            l=10,
+            r=12,
+            t=40 if title else 14,
+            b=12,
         ),
         colorway=CHART_COLORWAY,
         showlegend=show_legend,
@@ -191,13 +194,13 @@ def style_figure(
             font=dict(family=PLOTLY_FONT, size=11, color=MUTED),
         ),
         hoverlabel=dict(
-            bgcolor="#050811",
-            bordercolor="#26334D",
-            font=dict(family=PLOTLY_FONT, size=12, color=TEXT),
+            bgcolor="#151A28",
+            bordercolor="#2A3247",
+            font=dict(family=PLOTLY_FONT, size=11.5, color=TEXT),
         ),
         hovermode="closest",
-        bargap=0.30,
-        barcornerradius=7,
+        bargap=0.32,
+        barcornerradius=4,
     )
 
     axis_common = dict(
@@ -206,21 +209,21 @@ def style_figure(
         linewidth=1,
         zeroline=False,
         ticks="",
-        tickfont=dict(family=PLOTLY_FONT, size=11, color=MUTED),
-        title_font=dict(family=PLOTLY_FONT, size=11.5, color=MUTED),
+        tickfont=dict(family=PLOTLY_FONT, size=10.8, color=MUTED),
+        title_font=dict(family=PLOTLY_FONT, size=11, color=MUTED),
         automargin=True,
     )
     fig.update_xaxes(
         showgrid=x_grid,
-        gridcolor="rgba(148, 163, 184, 0.06)",
-        gridwidth=0.7,
+        gridcolor="rgba(148, 163, 184, 0.07)",
+        gridwidth=0.6,
         griddash="dot",
         **axis_common,
     )
     fig.update_yaxes(
         showgrid=y_grid,
-        gridcolor="rgba(148, 163, 184, 0.06)",
-        gridwidth=0.7,
+        gridcolor="rgba(148, 163, 184, 0.07)",
+        gridwidth=0.6,
         griddash="dot",
         **axis_common,
     )
@@ -263,16 +266,14 @@ def render_chart_card(
     key: str,
     accent: str = PRIMARY,
 ) -> None:
-    """Render a unified Bento chart card containing header, plot, and caption."""
+    """Render a clean container card with header, plot, and subtle footer note."""
     with st.container(border=True, key=f"bento_{key}"):
         st.markdown(
             _compact(
                 f"""
                 <div class="bento-card-head">
                     <span class="bento-card-title">{html_lib.escape(title)}</span>
-                    <span class="bento-card-tag" style="--tag-color:{accent}; --tag-bg:{hex_to_rgba(accent, 0.14)}">
-                        {html_lib.escape(tag)}
-                    </span>
+                    <span class="bento-card-tag">{html_lib.escape(tag)}</span>
                 </div>
                 """
             ),
@@ -309,23 +310,18 @@ def render_page_header(
 ) -> None:
     badges = badges or []
     badge_html = "".join(
-        (
-            f'<span class="badge"><span class="badge-dot" '
-            f'style="background:{PRIMARY_BRIGHT if i % 2 == 0 else SECONDARY}"></span>'
-            f"{html_lib.escape(str(badge))}</span>"
-        )
-        for i, badge in enumerate(badges)
+        f'<span class="badge">{html_lib.escape(str(badge))}</span>'
+        for badge in badges
     )
     st.markdown(
         _compact(
             f"""
             <div class="page-header">
-                <div class="page-header-top">
-                    <span class="page-eyebrow">{html_lib.escape(eyebrow)}</span>
-                    <span class="live-pill"><span class="live-dot"></span>Live Model Engine</span>
+                <div class="page-header-main">
+                    <div class="page-eyebrow">{html_lib.escape(eyebrow)}</div>
+                    <h1 class="page-title">{html_lib.escape(title.strip())}</h1>
+                    <p class="page-subtitle">{html_lib.escape(subtitle)}</p>
                 </div>
-                <h1 class="page-title">{html_lib.escape(title.strip())}</h1>
-                <p class="page-subtitle">{html_lib.escape(subtitle)}</p>
                 <div class="badge-row">{badge_html}</div>
             </div>
             """
@@ -344,10 +340,7 @@ def render_section(title: str, subtitle: str | None = None) -> None:
         _compact(
             f"""
             <div class="section-head">
-                <div class="section-title-row">
-                    <span class="section-accent"></span>
-                    <div class="section-title">{html_lib.escape(title)}</div>
-                </div>
+                <div class="section-title">{html_lib.escape(title)}</div>
                 {subtitle_html}
             </div>
             """
@@ -357,16 +350,13 @@ def render_section(title: str, subtitle: str | None = None) -> None:
 
 
 def render_insight_strip(items: list[tuple[str, str, str, str]]) -> None:
-    """Render a 3-column executive highlight strip: (label, value, detail, accent)."""
+    """Render a 3-column summary strip: (label, value, detail, accent)."""
     cards = []
     for label, value, detail, accent in items:
         cards.append(
             f"""
-            <div class="insight-pill-card" style="--accent:{accent}; --accent-soft:{hex_to_rgba(accent, 0.13)}">
-                <div class="insight-pill-top">
-                    <span class="insight-pill-dot"></span>
-                    <span class="insight-pill-label">{html_lib.escape(label)}</span>
-                </div>
+            <div class="insight-pill-card" style="--accent:{accent}">
+                <div class="insight-pill-label">{html_lib.escape(label)}</div>
                 <div class="insight-pill-value">{html_lib.escape(value)}</div>
                 <div class="insight-pill-detail">{html_lib.escape(detail)}</div>
             </div>
@@ -391,13 +381,15 @@ def kpi_card(
     )
     return _compact(
         f"""
-        <div class="kpi-card" style="--accent:{accent}; --accent-soft:{hex_to_rgba(accent, 0.15)}">
+        <div class="kpi-card">
             <div class="kpi-head">
-                <span class="kpi-icon" style="color:{accent}">{_icon_markup(icon)}</span>
                 <span class="kpi-label">{html_lib.escape(label)}</span>
+                <span class="kpi-icon" style="color:{accent}">{_icon_markup(icon)}</span>
+            </div>
+            <div class="kpi-value-row">
+                <span class="kpi-value">{html_lib.escape(value)}</span>
                 {badge_html}
             </div>
-            <div class="kpi-value">{html_lib.escape(value)}</div>
             <div class="kpi-sub">{html_lib.escape(sub)}</div>
         </div>
         """
@@ -477,12 +469,12 @@ def render_result_card(
     st.markdown(
         _compact(
             f"""
-            <div class="result-card" style="--band:{color}; --band-soft:{hex_to_rgba(color, 0.15)}">
+            <div class="result-card" style="--band:{color}; --band-soft:{hex_to_rgba(color, 0.12)}">
                 <div class="result-top">
                     <span class="result-label">Predicted final score</span>
                     <span class="result-band">{html_lib.escape(band)} band</span>
                 </div>
-                <div class="result-value">{score:.1f}<span>/100</span></div>
+                <div class="result-value">{score:.1f}<span>/ 100</span></div>
                 <div class="score-meter-wrap">
                     <div class="score-meter"><span style="width:{meter:.1f}%; background:{color}"></span></div>
                     <div class="score-scale">
@@ -494,7 +486,7 @@ def render_result_card(
                 </div>
                 <div class="result-range">Indicative range <b>{low:.1f} – {high:.1f}</b> <span>(± test MAE)</span></div>
                 <div class="result-meta">
-                    <span>Active Model</span><b>{html_lib.escape(model_name)}</b>
+                    <span>Model</span><b>{html_lib.escape(model_name)}</b>
                 </div>
             </div>
             """
@@ -509,10 +501,10 @@ def render_result_placeholder() -> None:
             f"""
             <div class="result-card result-placeholder">
                 <div class="placeholder-icon-wrap">{_icon_markup("spark")}</div>
-                <div class="placeholder-title">Ready to predict</div>
+                <div class="placeholder-title">No prediction generated</div>
                 <div class="placeholder-text">
-                    Adjust any features across the studio tabs on the left and click
-                    <b>Predict Final Score</b> to generate a live estimate.
+                    Adjust student attributes across the tabs and select
+                    <b>Predict Final Score</b> to run inference.
                 </div>
             </div>
             """
@@ -532,7 +524,7 @@ def render_classification_result_card(
         probabilities.get(band, 0.0) * 100.0 if probabilities else None
     )
     confidence_html = (
-        f'<div class="result-range">Model confidence <b>{confidence:.1f}%</b> '
+        f'<div class="result-range">Confidence <b>{confidence:.1f}%</b> '
         f'<span>({html_lib.escape(band_range)})</span></div>'
         if confidence is not None
         else f'<div class="result-range">Score band <b>{html_lib.escape(band_range)}</b></div>'
@@ -568,7 +560,7 @@ def render_classification_result_card(
     st.markdown(
         _compact(
             f"""
-            <div class="result-card" style="--band:{color}; --band-soft:{hex_to_rgba(color, 0.15)}">
+            <div class="result-card" style="--band:{color}; --band-soft:{hex_to_rgba(color, 0.12)}">
                 <div class="result-top">
                     <span class="result-label">Predicted performance level</span>
                     <span class="result-band">{html_lib.escape(band_range)}</span>
@@ -577,7 +569,7 @@ def render_classification_result_card(
                 {confidence_html}
                 {prob_rows}
                 <div class="result-meta">
-                    <span>Active Model</span><b>{html_lib.escape(model_name)}</b>
+                    <span>Model</span><b>{html_lib.escape(model_name)}</b>
                 </div>
             </div>
             """
@@ -592,10 +584,10 @@ def render_classification_result_placeholder() -> None:
             f"""
             <div class="result-card result-placeholder">
                 <div class="placeholder-icon-wrap">{_icon_markup("target")}</div>
-                <div class="placeholder-title">Ready to classify</div>
+                <div class="placeholder-title">No classification generated</div>
                 <div class="placeholder-text">
-                    Adjust any features across the studio tabs on the left and click
-                    <b>Predict Performance Level</b> to see the predicted band and confidence.
+                    Adjust student attributes across the tabs and select
+                    <b>Predict Performance Level</b> to classify the profile.
                 </div>
             </div>
             """
@@ -623,8 +615,8 @@ def render_band_guide_card() -> None:
             f"""
             <div class="panel band-guide-panel">
                 <div class="panel-head">
-                    <div class="panel-title">Performance band definitions</div>
-                    <div class="panel-sub">Target bands derived from final_score</div>
+                    <div class="panel-title">Performance band thresholds</div>
+                    <div class="panel-sub">Target classes derived from final_score</div>
                 </div>
                 <div class="band-guide-list">{rows_html}</div>
             </div>

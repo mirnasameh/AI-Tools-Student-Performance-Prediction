@@ -60,7 +60,7 @@ def _performance_figure(counts: pd.Series, shares: pd.Series) -> go.Figure:
             width=0.52,
         )
     )
-    style_figure(fig, height=320)
+    style_figure(fig, height=295)
     top = int(values.max()) if len(values) else 1
     fig.update_yaxes(title_text="Students", range=[0, top * 1.18])
     fig.update_xaxes(title_text="")
@@ -104,7 +104,7 @@ def _score_histogram(df: pd.DataFrame) -> go.Figure:
             yshift=10,
         )
 
-    style_figure(fig, height=320)
+    style_figure(fig, height=295)
     fig.update_xaxes(title_text="Final score")
     fig.update_yaxes(title_text="Students")
     return fig
@@ -121,7 +121,7 @@ def _ai_adoption_figure(df: pd.DataFrame, adoption_rate: float) -> go.Figure:
             hole=0.66,
             sort=False,
             marker=dict(
-                colors=[PRIMARY, "#1A2338"],
+                colors=[PRIMARY, "#242B3D"],
                 line=dict(color=CARD_BG, width=3),
             ),
             textinfo="percent",
@@ -132,7 +132,7 @@ def _ai_adoption_figure(df: pd.DataFrame, adoption_rate: float) -> go.Figure:
             ),
         )
     )
-    style_figure(fig, height=315, show_legend=True)
+    style_figure(fig, height=295, show_legend=True)
     fig.update_layout(
         annotations=[
             dict(
@@ -174,7 +174,7 @@ def _ai_tools_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        height=315,
+        height=295,
         x_grid=True,
         y_grid=False,
     )
@@ -200,7 +200,7 @@ def _ai_purpose_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        height=320,
+        height=295,
         x_grid=True,
         y_grid=False,
     )
@@ -223,7 +223,7 @@ def _score_by_adoption_figure(df: pd.DataFrame) -> go.Figure:
         points=False,
     )
     fig.update_traces(boxmean=True, line=dict(width=1.6))
-    style_figure(fig, height=320)
+    style_figure(fig, height=295)
     fig.update_layout(showlegend=False)
     fig.update_xaxes(title_text="")
     fig.update_yaxes(title_text="Final score", range=[0, 100])
@@ -255,7 +255,7 @@ def _score_by_purpose_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        height=320,
+        height=295,
         x_grid=True,
         y_grid=False,
     )
@@ -291,7 +291,7 @@ def _grade_performance_figure(df: pd.DataFrame) -> go.Figure:
         )
     style_figure(
         fig,
-        height=320,
+        height=295,
         show_legend=True,
     )
     fig.update_layout(barmode="stack", bargap=0.35)
@@ -328,7 +328,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 "Total students",
                 format_int(kpis["total_students"]),
                 "Records in the cleaned dataset",
-                PRIMARY,
+                MUTED,
             ),
             kpi_card(
                 "ai",
@@ -342,7 +342,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 "Average final score",
                 f"{kpis['average_score']:.1f}",
                 f"out of 100 · median {kpis['median_score']:.1f}",
-                VIOLET,
+                PRIMARY,
             ),
             kpi_card(
                 "check",
@@ -357,7 +357,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 "High performers",
                 format_pct(kpis["high_share"]),
                 f"{kpis['high_count']:,} students scored 80 or above",
-                AMBER,
+                MUTED,
             ),
         ]
     )

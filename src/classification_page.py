@@ -63,7 +63,7 @@ def _model_comparison_figure(metrics: dict) -> go.Figure:
         )
     style_figure(
         fig,
-        height=340,
+        height=310,
         show_legend=True,
     )
     fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08)
