@@ -27,8 +27,9 @@ from ui_theme import (
     format_int,
     format_pct,
     kpi_card,
-    render_chart,
+    render_chart_card,
     render_kpi_grid,
+    render_page_footer,
     render_page_header,
     render_section,
     style_figure,
@@ -56,10 +57,10 @@ def _performance_figure(counts: pd.Series, shares: pd.Series) -> go.Figure:
                 "<b>%{x}</b><br>Students: %{y:,}"
                 "<br>Share of dataset: %{customdata:.1f}%<extra></extra>"
             ),
-            width=0.55,
+            width=0.52,
         )
     )
-    style_figure(fig, title="Student performance distribution", height=350)
+    style_figure(fig, height=320)
     top = int(values.max()) if len(values) else 1
     fig.update_yaxes(title_text="Students", range=[0, top * 1.18])
     fig.update_xaxes(title_text="")
@@ -74,7 +75,7 @@ def _score_histogram(df: pd.DataFrame) -> go.Figure:
         go.Histogram(
             x=scores,
             nbinsx=40,
-            marker=dict(color=PRIMARY, opacity=0.9, line=dict(width=0)),
+            marker=dict(color=PRIMARY, opacity=0.92, line=dict(width=0)),
             hovertemplate="Score: %{x}<br>Students: %{y}<extra></extra>",
         )
     )
@@ -103,7 +104,7 @@ def _score_histogram(df: pd.DataFrame) -> go.Figure:
             yshift=10,
         )
 
-    style_figure(fig, title="Final score distribution", height=350)
+    style_figure(fig, height=320)
     fig.update_xaxes(title_text="Final score")
     fig.update_yaxes(title_text="Students")
     return fig
@@ -117,10 +118,10 @@ def _ai_adoption_figure(df: pd.DataFrame, adoption_rate: float) -> go.Figure:
         go.Pie(
             labels=counts.index.tolist(),
             values=counts.values,
-            hole=0.64,
+            hole=0.66,
             sort=False,
             marker=dict(
-                colors=[PRIMARY, "#334155"],
+                colors=[PRIMARY, "#1A2338"],
                 line=dict(color=CARD_BG, width=3),
             ),
             textinfo="percent",
@@ -131,7 +132,7 @@ def _ai_adoption_figure(df: pd.DataFrame, adoption_rate: float) -> go.Figure:
             ),
         )
     )
-    style_figure(fig, title="AI adoption", height=340, show_legend=True)
+    style_figure(fig, height=315, show_legend=True)
     fig.update_layout(
         annotations=[
             dict(
@@ -142,7 +143,7 @@ def _ai_adoption_figure(df: pd.DataFrame, adoption_rate: float) -> go.Figure:
                 x=0.5,
                 y=0.5,
                 showarrow=False,
-                font=dict(size=21, color=TEXT),
+                font=dict(size=22, color=TEXT),
             )
         ],
         legend=dict(
@@ -173,8 +174,7 @@ def _ai_tools_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        title="AI tools used",
-        height=340,
+        height=315,
         x_grid=True,
         y_grid=False,
     )
@@ -200,8 +200,7 @@ def _ai_purpose_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        title="AI usage purpose",
-        height=340,
+        height=320,
         x_grid=True,
         y_grid=False,
     )
@@ -224,7 +223,7 @@ def _score_by_adoption_figure(df: pd.DataFrame) -> go.Figure:
         points=False,
     )
     fig.update_traces(boxmean=True, line=dict(width=1.6))
-    style_figure(fig, title="Final score by AI adoption", height=350)
+    style_figure(fig, height=320)
     fig.update_layout(showlegend=False)
     fig.update_xaxes(title_text="")
     fig.update_yaxes(title_text="Final score", range=[0, 100])
@@ -256,8 +255,7 @@ def _score_by_purpose_figure(df: pd.DataFrame) -> go.Figure:
     )
     style_figure(
         fig,
-        title="Average final score by AI usage purpose",
-        height=350,
+        height=320,
         x_grid=True,
         y_grid=False,
     )
@@ -293,8 +291,7 @@ def _grade_performance_figure(df: pd.DataFrame) -> go.Figure:
         )
     style_figure(
         fig,
-        title="Performance mix by grade level",
-        height=350,
+        height=320,
         show_legend=True,
     )
     fig.update_layout(barmode="stack", bargap=0.35)
@@ -311,7 +308,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
 
     render_page_header(
         "ACADEMIC ANALYTICS",
-        " Student Performance Analytics",
+        "Student Performance Analytics",
         (
             "Monitor academic outcomes, AI adoption and the signals that shape "
             "student performance across the full dataset."
@@ -327,28 +324,28 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
     render_kpi_grid(
         [
             kpi_card(
-                "🎓",
+                "students",
                 "Total students",
                 format_int(kpis["total_students"]),
                 "Records in the cleaned dataset",
                 PRIMARY,
             ),
             kpi_card(
-                "🤖",
+                "ai",
                 "AI adoption rate",
                 format_pct(kpis["adoption_rate"]),
                 f"{kpis['ai_adopters']:,} of {kpis['ai_students']:,} students use AI",
                 SECONDARY,
             ),
             kpi_card(
-                "📈",
+                "score",
                 "Average final score",
                 f"{kpis['average_score']:.1f}",
                 f"out of 100 · median {kpis['median_score']:.1f}",
                 VIOLET,
             ),
             kpi_card(
-                "✅",
+                "check",
                 "Pass rate",
                 format_pct(kpis["pass_rate"]),
                 "final_score ≥ 60 · project pass threshold",
@@ -356,7 +353,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 badge="Target-based",
             ),
             kpi_card(
-                "🏆",
+                "award",
                 "High performers",
                 format_pct(kpis["high_share"]),
                 f"{kpis['high_count']:,} students scored 80 or above",
@@ -365,37 +362,13 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
         ]
     )
 
-    # Performance overview --------------------------------------------------
+    # Pre-compute live metrics for sections ---------------------------------
     counts = performance_counts(df)
     shares = counts / max(int(counts.sum()), 1) * 100
     scores = df["final_score"].dropna()
     mean_score = float(scores.mean()) if len(scores) else float("nan")
     median_score = float(scores.median()) if len(scores) else float("nan")
 
-    render_section(
-        "Performance overview",
-        "How final scores are distributed across the project's fixed performance bands.",
-    )
-    left, right = st.columns(2, gap="medium")
-    with left:
-        render_chart(
-            _performance_figure(counts, shares),
-            caption=(
-                f"Low: {shares['Low']:.1f}% · Average: {shares['Average']:.1f}% · "
-                f"High: {shares['High']:.1f}%. Bands use the project thresholds: "
-                "Low < 60, Average 60 to <80, High ≥ 80."
-            ),
-        )
-    with right:
-        render_chart(
-            _score_histogram(df),
-            caption=(
-                f"Mean score is {mean_score:.1f} and median is {median_score:.1f}. "
-                "Dashed lines mark the 60 and 80 band boundaries; the dotted line marks the mean."
-            ),
-        )
-
-    # AI adoption and usage -------------------------------------------------
     tool_counts = df["ai_tools_used"].value_counts()
     purpose_counts = df["ai_usage_purpose"].value_counts()
     top_tool = tool_counts.index[0] if len(tool_counts) else "n/a"
@@ -421,75 +394,148 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
     purpose_min = float(purpose_means.min()) if len(purpose_means) else float("nan")
     purpose_max = float(purpose_means.max()) if len(purpose_means) else float("nan")
 
-    render_section(
-        "AI usage & outcomes",
-        "Who uses AI, which tools they choose, and how usage patterns relate to scores.",
-    )
-    ai_col1, ai_col2 = st.columns(2, gap="medium")
-    with ai_col1:
-        render_chart(
-            _ai_adoption_figure(df, kpis["adoption_rate"]),
-            caption=(
-                f"{kpis['ai_adopters']:,} students use AI ({kpis['adoption_rate']:.1f}%), "
-                f"while {non_adopters:,} do not. Adoption is derived from the `uses_ai` column."
-            ),
-        )
-    with ai_col2:
-        render_chart(
-            _ai_tools_figure(df),
-            caption=(
-                f"{top_tool} is the most common choice ({top_tool_count:,} students). "
-                "Counts reflect the actual `ai_tools_used` values reported in the dataset."
-            ),
-        )
-
-    rel_col1, rel_col2 = st.columns(2, gap="medium")
-    with rel_col1:
-        render_chart(
-            _ai_purpose_figure(df),
-            caption=(
-                f"{top_purpose} is the most common purpose ({top_purpose_count:,} students). "
-                "Based on the actual `ai_usage_purpose` categories."
-            ),
-        )
-    with rel_col2:
-        render_chart(
-            _score_by_adoption_figure(df),
-            caption=(
-                f"Average final score is {mean_ai:.1f} for AI users and {mean_non:.1f} for "
-                f"non-users (a difference of {mean_diff:.1f} points). The distributions overlap "
-                "almost completely, so adoption alone does not explain performance here."
-            ),
-        )
-
-    # Additional insights ---------------------------------------------------
     grade_means = (
         df.dropna(subset=["final_score"]).groupby("grade_level")["final_score"].mean()
     )
     grade_min = float(grade_means.min()) if len(grade_means) else float("nan")
     grade_max = float(grade_means.max()) if len(grade_means) else float("nan")
 
-    render_section(
-        "Deeper insights",
-        "How final scores vary across AI usage purposes and grade levels.",
+    section_filter = (
+        st.segmented_control(
+            "Dashboard section view",
+            ["All Views", "Performance", "AI Usage", "Deeper Insights"],
+            default="All Views",
+            selection_mode="single",
+            required=True,
+            label_visibility="collapsed",
+            key="dashboard_section_filter",
+        )
+        or "All Views"
     )
-    insight_col1, insight_col2 = st.columns(2, gap="medium")
-    with insight_col1:
-        render_chart(
-            _score_by_purpose_figure(df),
-            caption=(
-                f"Average scores range from {purpose_min:.1f} to {purpose_max:.1f} across usage "
-                "purposes. The spread is small, so purpose alone is not a strong differentiator."
-            ),
+
+    # Performance overview --------------------------------------------------
+    if section_filter in ("All Views", "Performance"):
+        render_section(
+            "Performance overview",
+            "How final scores are distributed across the project's fixed performance bands.",
         )
-    with insight_col2:
-        render_chart(
-            _grade_performance_figure(df),
-            caption=(
-                f"Average final score by grade ranges from {grade_min:.1f} to {grade_max:.1f}. "
-                "High performers stay rare in every grade, and the Low band dominates throughout."
-            ),
+        left, right = st.columns(2, gap="medium")
+        with left:
+            render_chart_card(
+                _performance_figure(counts, shares),
+                title="Student performance distribution",
+                tag="Bands",
+                caption=(
+                    f"Low: {shares['Low']:.1f}% · Average: {shares['Average']:.1f}% · "
+                    f"High: {shares['High']:.1f}%. Bands use the project thresholds: "
+                    "Low < 60, Average 60 to <80, High ≥ 80."
+                ),
+                key="dash_perf",
+                accent=PRIMARY,
+            )
+        with right:
+            render_chart_card(
+                _score_histogram(df),
+                title="Final score distribution",
+                tag="Histogram",
+                caption=(
+                    f"Mean score is {mean_score:.1f} and median is {median_score:.1f}. "
+                    "Dashed lines mark the 60 and 80 band boundaries; the dotted line marks the mean."
+                ),
+                key="dash_hist",
+                accent=SECONDARY,
+            )
+
+    # AI adoption and usage -------------------------------------------------
+    if section_filter in ("All Views", "AI Usage"):
+        render_section(
+            "AI usage & outcomes",
+            "Who uses AI, which tools they choose, and how usage patterns relate to scores.",
         )
+        ai_col1, ai_col2 = st.columns(2, gap="medium")
+        with ai_col1:
+            render_chart_card(
+                _ai_adoption_figure(df, kpis["adoption_rate"]),
+                title="AI adoption",
+                tag="Share",
+                caption=(
+                    f"{kpis['ai_adopters']:,} students use AI ({kpis['adoption_rate']:.1f}%), "
+                    f"while {non_adopters:,} do not. Adoption is derived from the `uses_ai` column."
+                ),
+                key="dash_adopt",
+                accent=PRIMARY,
+            )
+        with ai_col2:
+            render_chart_card(
+                _ai_tools_figure(df),
+                title="AI tools used",
+                tag="Tools",
+                caption=(
+                    f"{top_tool} is the most common choice ({top_tool_count:,} students). "
+                    "Counts reflect the actual `ai_tools_used` values reported in the dataset."
+                ),
+                key="dash_tools",
+                accent=SECONDARY,
+            )
+
+        rel_col1, rel_col2 = st.columns(2, gap="medium")
+        with rel_col1:
+            render_chart_card(
+                _ai_purpose_figure(df),
+                title="AI usage purpose",
+                tag="Intent",
+                caption=(
+                    f"{top_purpose} is the most common purpose ({top_purpose_count:,} students). "
+                    "Based on the actual `ai_usage_purpose` categories."
+                ),
+                key="dash_purpose",
+                accent=VIOLET,
+            )
+        with rel_col2:
+            render_chart_card(
+                _score_by_adoption_figure(df),
+                title="Final score by AI adoption",
+                tag="Distribution",
+                caption=(
+                    f"Average final score is {mean_ai:.1f} for AI users and {mean_non:.1f} for "
+                    f"non-users (a difference of {mean_diff:.1f} points). The distributions overlap "
+                    "almost completely, so adoption alone does not explain performance here."
+                ),
+                key="dash_score_adopt",
+                accent=PRIMARY,
+            )
+
+    # Additional insights ---------------------------------------------------
+    if section_filter in ("All Views", "Deeper Insights"):
+        render_section(
+            "Deeper insights",
+            "How final scores vary across AI usage purposes and grade levels.",
+        )
+        insight_col1, insight_col2 = st.columns(2, gap="medium")
+        with insight_col1:
+            render_chart_card(
+                _score_by_purpose_figure(df),
+                title="Average final score by AI usage purpose",
+                tag="Comparison",
+                caption=(
+                    f"Average scores range from {purpose_min:.1f} to {purpose_max:.1f} across usage "
+                    "purposes. The spread is small, so purpose alone is not a strong differentiator."
+                ),
+                key="dash_score_purpose",
+                accent=PINK,
+            )
+        with insight_col2:
+            render_chart_card(
+                _grade_performance_figure(df),
+                title="Performance mix by grade level",
+                tag="Cohorts",
+                caption=(
+                    f"Average final score by grade ranges from {grade_min:.1f} to {grade_max:.1f}. "
+                    "High performers stay rare in every grade, and the Low band dominates throughout."
+                ),
+                key="dash_grade_mix",
+                accent=GREEN,
+            )
 
     # Data notes ------------------------------------------------------------
     with st.expander("Data notes & methodology"):
@@ -513,6 +559,6 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
             """
         )
 
-    st.caption(
+    render_page_footer(
         "Dashboard · Live analytics workspace · Data loaded from data/cleaned_dataset.xlsx"
     )

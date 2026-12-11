@@ -12,7 +12,6 @@ import pandas as pd
 import streamlit as st
 from sklearn.metrics import (
     accuracy_score,
-    confusion_matrix,
     f1_score,
     mean_absolute_error,
     mean_squared_error,
@@ -61,17 +60,16 @@ def get_classification_bundle() -> dict:
                     y_test, predictions, average="weighted", zero_division=0
                 )
             ),
-            "confusion": confusion_matrix(
-                y_test, predictions, labels=CLASS_LABELS
-            ),
             "predictions": predictions,
         }
 
     return {
         "models": models,
         "metrics": metrics,
-        "y_test": y_test,
+        "X_train": X_train,
         "X_test": X_test,
+        "y_train": y_train,
+        "y_test": y_test,
         "train_size": int(len(X_train)),
         "test_size": int(len(X_test)),
     }
@@ -144,3 +142,10 @@ def build_regression_row(
             frame[column] = frame[column].astype("string").fillna("Unknown")
 
     return frame
+
+
+def build_classification_row(
+    X_train: pd.DataFrame, overrides: dict
+) -> pd.DataFrame:
+    """Create a one-row frame for classification prediction."""
+    return build_regression_row(X_train, overrides)

@@ -111,9 +111,6 @@ def prepare_data():
     print("\nTraining samples:", len(X_train))
     print("Testing samples:", len(X_test))
 
-    print("\nClass distribution:")
-    print(y.value_counts())
-
     print("\nNumerical features:", numerical_features)
     print("\nCategorical features:", categorical_features)
 
