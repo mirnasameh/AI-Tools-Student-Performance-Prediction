@@ -13,6 +13,7 @@ from model_service import (
     get_regression_bundle,
 )
 from ui_theme import (
+    MUTED,
     PRIMARY,
     SECONDARY,
     format_num,
@@ -80,7 +81,7 @@ def _actual_vs_predicted_figure(
     )
     style_figure(
         fig,
-        height=355,
+        height=320,
         show_legend=True,
         x_grid=True,
         y_grid=True,
@@ -488,14 +489,14 @@ def render_regression_page() -> None:
                     "MAE",
                     format_num(mae),
                     "Mean absolute error",
-                    SECONDARY,
+                    MUTED,
                 ),
                 kpi_card(
                     "mse",
                     "MSE",
                     format_num(mse),
                     "Mean squared error",
-                    PRIMARY,
+                    MUTED,
                 ),
             ]
         )
