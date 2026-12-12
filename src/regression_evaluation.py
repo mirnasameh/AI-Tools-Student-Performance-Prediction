@@ -1,7 +1,5 @@
-
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 from sklearn.metrics import (
@@ -31,38 +29,6 @@ def evaluate_regression_model(
 
     print("MAE:", mae)
     print("MSE:", mse)
-
-    # Actual vs Predicted graph
-    figures_dir = RESULTS_DIR / "figures"
-    figures_dir.mkdir(parents=True, exist_ok=True)
-
-    plt.figure(figsize=(7, 5))
-
-    plt.scatter(y_test, predictions, alpha=0.6)
-
-    lower = min(y_test.min(), predictions.min())
-    upper = max(y_test.max(), predictions.max())
-
-    plt.plot(
-        [lower, upper],
-        [lower, upper],
-        linestyle="--"
-    )
-
-    plt.title(f"{model_name} - Actual vs Predicted")
-    plt.xlabel("Actual Final Score")
-    plt.ylabel("Predicted Final Score")
-
-    plt.tight_layout()
-
-    filename = model_name.lower().replace(" ", "_")
-
-    plt.savefig(
-        figures_dir / f"{filename}_actual_vs_predicted.png",
-        dpi=300
-    )
-
-    plt.close()
 
     return {
         "Model": model_name,

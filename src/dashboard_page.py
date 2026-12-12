@@ -79,7 +79,7 @@ def _score_histogram(df: pd.DataFrame) -> go.Figure:
             hovertemplate="Score: %{x}<br>Students: %{y}<extra></extra>",
         )
     )
-    for threshold, color in ((60, AMBER), (80, GREEN)):
+    for threshold, color in ((50, AMBER), (75, GREEN)):
         fig.add_vline(x=threshold, line_width=1.4, line_dash="dash", line_color=color)
         fig.add_annotation(
             x=threshold,
@@ -270,7 +270,7 @@ def _grade_performance_figure(df: pd.DataFrame) -> go.Figure:
     grade_order = [grade for grade in preferred if grade in present]
     grade_order += [grade for grade in present if grade not in grade_order]
 
-    pivot = pd.crosstab(df["grade_level"], df["performance_level"])
+    pivot = pd.crosstab(df["grade_level"], df["performance_category"])
     pivot = pivot.reindex(index=grade_order, columns=PERFORMANCE_LEVELS).fillna(0)
 
     fig = go.Figure()
@@ -356,7 +356,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 "award",
                 "High performers",
                 format_pct(kpis["high_share"]),
-                f"{kpis['high_count']:,} students scored 80 or above",
+                f"{kpis['high_count']:,} students scored above 75",
                 AMBER,
             ),
         ]
@@ -417,18 +417,18 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
     if section_filter in ("All Views", "Performance"):
         render_section(
             "Performance overview",
-            "How final scores are distributed across the project's fixed performance bands.",
+            "How final scores are distributed across the dataset's performance categories.",
         )
         left, right = st.columns(2, gap="medium")
         with left:
             render_chart_card(
                 _performance_figure(counts, shares),
                 title="Student performance distribution",
-                tag="Bands",
+                tag="Categories",
                 caption=(
-                    f"Low: {shares['Low']:.1f}% · Average: {shares['Average']:.1f}% · "
-                    f"High: {shares['High']:.1f}%. Bands use the project thresholds: "
-                    "Low < 60, Average 60 to <80, High ≥ 80."
+                    f"Low: {shares['Low']:.1f}% · Medium: {shares['Medium']:.1f}% · "
+                    f"High: {shares['High']:.1f}%. Categories follow performance_category: "
+                    "Low ≤ 50, Medium 50 < score ≤ 75, High > 75."
                 ),
                 key="dash_perf",
                 accent=PRIMARY,
@@ -440,7 +440,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 tag="Histogram",
                 caption=(
                     f"Mean score is {mean_score:.1f} and median is {median_score:.1f}. "
-                    "Dashed lines mark the 60 and 80 band boundaries; the dotted line marks the mean."
+                    "Dashed lines mark the 50 and 75 category boundaries; the dotted line marks the mean."
                 ),
                 key="dash_hist",
                 accent=SECONDARY,
@@ -531,7 +531,7 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
                 tag="Cohorts",
                 caption=(
                     f"Average final score by grade ranges from {grade_min:.1f} to {grade_max:.1f}. "
-                    "High performers stay rare in every grade, and the Low band dominates throughout."
+                    "Medium performers make up the largest share in every grade, while High performers remain the smallest group."
                 ),
                 key="dash_grade_mix",
                 accent=GREEN,
@@ -542,14 +542,13 @@ def render_dashboard(df: pd.DataFrame, kpis: dict[str, float] | None = None) -> 
         st.markdown(
             f"""
             - **Source:** `data/cleaned_dataset.xlsx` — {kpis['total_students']:,} rows and
-              {df.shape[1] - 2:,} original columns (plus derived `performance_level` and `ai_adopter`).
-            - **Classification bands:** Low = `final_score` < 60, Average = 60 to < 80,
-              High = `final_score` ≥ 80. The existing `performance_category` column uses a different
-              `Low/Medium/High` scheme and is **not** used here.
-            - **Pass rate:** computed as `final_score` ≥ 60, the same boundary that separates the
-              Low band. The dataset's `passed` column is deliberately **not** used because it marks
-              {int(df['passed'].sum()):,} students ({df['passed'].mean() * 100:.1f}%) as passed while
-              many of them have a final score below 60.
+              {df.shape[1] - 1:,} original columns (plus derived `ai_adopter`).
+            - **Performance categories:** uses `performance_category` from the dataset:
+              Low (`final_score` ≤ 50), Medium (50 < `final_score` ≤ 75),
+              High (`final_score` > 75).
+            - **Pass rate:** computed using the dashboard threshold `final_score` ≥ 60.
+              The dataset's `passed` column uses a 40-point cutoff ({int(df['passed'].sum()):,} students,
+              {df['passed'].mean() * 100:.1f}%) and is kept separate.
             - **AI adoption:** defined as `uses_ai == 1`; adoption rate is computed only over students
               with a recorded `uses_ai` value.
             - **Data quality note:** `accuracy_rating`, `satisfaction_score` and

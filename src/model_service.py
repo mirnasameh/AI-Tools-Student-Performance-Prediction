@@ -7,6 +7,9 @@ in memory so the pages can display them without writing files.
 
 from __future__ import annotations
 
+import importlib
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -19,25 +22,41 @@ from sklearn.metrics import (
     recall_score,
 )
 
-CLASS_LABELS = ["Low", "Average", "High"]
+CLASS_LABELS = ["Low", "Medium", "High"]
 CLASSIFICATION_MODELS = ["Logistic Regression", "KNN"]
 REGRESSION_MODELS = ["Linear Regression", "Random Forest"]
 
+_SRC_DIR = Path(__file__).resolve().parent
+_DATA_PATH = _SRC_DIR.parent / "data" / "cleaned_dataset.xlsx"
+
+
+def _files_signature(filenames: list[str]) -> tuple:
+    """Return mtime-based cache signature so model caches invalidate on code/data edits."""
+    paths = [_SRC_DIR / name for name in filenames] + [_DATA_PATH]
+    return tuple(
+        (str(path), path.stat().st_mtime_ns if path.exists() else 0)
+        for path in paths
+    )
+
 
 @st.cache_resource(show_spinner=False)
-def get_classification_bundle() -> dict:
-    """Train and evaluate the two classification models once per process."""
-    from data_preparation import prepare_data
-    from knn import train_knn
-    from logistic_regression import train_logistic_regression
+def _cached_classification_bundle(cache_key: tuple) -> dict:
+    """Train and evaluate the two classification models for a given code/data signature."""
+    import data_preparation
+    import knn
+    import logistic_regression
 
-    X_train, X_test, y_train, y_test, preprocessor = prepare_data()
+    importlib.reload(data_preparation)
+    importlib.reload(knn)
+    importlib.reload(logistic_regression)
+
+    X_train, X_test, y_train, y_test, preprocessor = data_preparation.prepare_data()
 
     models = {
-        "Logistic Regression": train_logistic_regression(
+        "Logistic Regression": logistic_regression.train_logistic_regression(
             preprocessor, X_train, y_train
         ),
-        "KNN": train_knn(preprocessor, X_train, y_train),
+        "KNN": knn.train_knn(preprocessor, X_train, y_train),
     }
 
     metrics: dict[str, dict] = {}
@@ -75,20 +94,35 @@ def get_classification_bundle() -> dict:
     }
 
 
-@st.cache_resource(show_spinner=False)
-def get_regression_bundle() -> dict:
-    """Train and evaluate the two regression models once per process."""
-    from linear_regression import train_linear_regression
-    from random_forest_regression import train_random_forest_regression
-    from regression_data_preparation import prepare_regression_data
+def get_classification_bundle() -> dict:
+    """Return trained classification models, automatically retraining if source/data changed."""
+    cache_key = (
+        tuple(CLASS_LABELS),
+        _files_signature(["data_preparation.py", "knn.py", "logistic_regression.py"]),
+    )
+    return _cached_classification_bundle(cache_key)
 
-    X_train, X_test, y_train, y_test, preprocessor = prepare_regression_data()
+
+@st.cache_resource(show_spinner=False)
+def _cached_regression_bundle(cache_key: tuple) -> dict:
+    """Train and evaluate the two regression models for a given code/data signature."""
+    import linear_regression
+    import random_forest_regression
+    import regression_data_preparation
+
+    importlib.reload(regression_data_preparation)
+    importlib.reload(linear_regression)
+    importlib.reload(random_forest_regression)
+
+    X_train, X_test, y_train, y_test, preprocessor = (
+        regression_data_preparation.prepare_regression_data()
+    )
 
     models = {
-        "Linear Regression": train_linear_regression(
+        "Linear Regression": linear_regression.train_linear_regression(
             preprocessor, X_train, y_train
         ),
-        "Random Forest": train_random_forest_regression(
+        "Random Forest": random_forest_regression.train_random_forest_regression(
             preprocessor, X_train, y_train
         ),
     }
@@ -112,6 +146,18 @@ def get_regression_bundle() -> dict:
         "train_size": int(len(X_train)),
         "test_size": int(len(X_test)),
     }
+
+
+def get_regression_bundle() -> dict:
+    """Return trained regression models, automatically retraining if source/data changed."""
+    cache_key = _files_signature(
+        [
+            "regression_data_preparation.py",
+            "linear_regression.py",
+            "random_forest_regression.py",
+        ]
+    )
+    return _cached_regression_bundle(cache_key)
 
 
 def regression_defaults(X_train: pd.DataFrame) -> dict:
