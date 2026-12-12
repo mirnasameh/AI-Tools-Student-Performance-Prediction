@@ -19,13 +19,13 @@ import streamlit as st
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT_DIR / "data" / "cleaned_dataset.xlsx"
 
-PERFORMANCE_LEVELS = ["Low", "Average", "High"]
-PERFORMANCE_BINS = [-np.inf, 60, 80, np.inf]
+PERFORMANCE_LEVELS = ["Low", "Medium", "High"]
+PERFORMANCE_BINS = [-np.inf, 50, 75, np.inf]
 PERFORMANCE_CATEGORIES = pd.CategoricalDtype(PERFORMANCE_LEVELS, ordered=True)
 
 PERFORMANCE_COLORS = {
     "Low": "#EF4444",
-    "Average": "#F59E0B",
+    "Medium": "#F59E0B",
     "High": "#10B981",
 }
 
@@ -144,16 +144,24 @@ def load_student_data(path: str | None = None) -> pd.DataFrame:
                 .fillna("Unknown")
             )
 
-    # Derived classification target using the project's fixed thresholds.
-    if "final_score" in df.columns:
-        df["performance_level"] = pd.cut(
+    # Use the dataset's performance_category target directly (Low <= 50,
+    # Medium 50 < score <= 75, High > 75), falling back to binning if absent.
+    if "performance_category" in df.columns:
+        df["performance_category"] = (
+            df["performance_category"]
+            .astype("string")
+            .str.strip()
+            .astype(PERFORMANCE_CATEGORIES)
+        )
+    elif "final_score" in df.columns:
+        df["performance_category"] = pd.cut(
             df["final_score"],
             bins=PERFORMANCE_BINS,
             labels=PERFORMANCE_LEVELS,
-            right=False,
+            right=True,
         ).astype(PERFORMANCE_CATEGORIES)
     else:
-        df["performance_level"] = pd.Series(
+        df["performance_category"] = pd.Series(
             pd.NA, index=df.index, dtype=PERFORMANCE_CATEGORIES
         )
 
@@ -187,16 +195,14 @@ def compute_kpis(df: pd.DataFrame) -> dict[str, float]:
     average_score = float(scores.mean()) if len(scores) else float("nan")
     median_score = float(scores.median()) if len(scores) else float("nan")
 
-    # Pass rate is derived from the project's target definition: a student
-    # passes when final_score >= 60 (the same boundary that separates the
-    # "Low" class). The dataset's `passed` column is not used because it is
-    # inconsistent with final_score (e.g. passed=1 with final_score < 60).
+    # Pass rate uses the dashboard's 60-point passing threshold on final_score;
+    # the dataset's `passed` column uses a 40-point threshold (88.9% passed).
     pass_count = int((scores >= 60).sum()) if len(scores) else 0
     pass_rate = (pass_count / len(scores) * 100) if len(scores) else float("nan")
 
     perf_valid = (
-        df["performance_level"].dropna()
-        if "performance_level" in df.columns
+        df["performance_category"].dropna()
+        if "performance_category" in df.columns
         else pd.Series(dtype=str)
     )
     high_count = int((perf_valid == "High").sum())
@@ -217,9 +223,9 @@ def compute_kpis(df: pd.DataFrame) -> dict[str, float]:
 
 
 def performance_counts(df: pd.DataFrame) -> pd.Series:
-    """Counts of Low/Average/High in the canonical order."""
+    """Counts of Low/Medium/High in the canonical order."""
     counts = (
-        df["performance_level"]
+        df["performance_category"]
         .value_counts()
         .reindex(PERFORMANCE_LEVELS)
         .fillna(0)

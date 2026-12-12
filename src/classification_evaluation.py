@@ -1,5 +1,5 @@
 
-import os
+from pathlib import Path
 import pandas as pd
 
 from sklearn.metrics import (
@@ -9,6 +9,9 @@ from sklearn.metrics import (
     f1_score,
     classification_report
 )
+
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
 def evaluate_model(model, X_test, y_test, model_name):
@@ -67,12 +70,13 @@ def evaluate_model(model, X_test, y_test, model_name):
 
 def save_comparison(results):
 
-    os.makedirs("results/metrics", exist_ok=True)
+    metrics_dir = RESULTS_DIR / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
 
     comparison = pd.DataFrame(results)
 
     comparison.to_csv(
-        "results/metrics/classification_comparison.csv",
+        metrics_dir / "classification_comparison.csv",
         index=False
     )
 

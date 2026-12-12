@@ -1413,7 +1413,7 @@ with st.sidebar:
 
     st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
 
-    original_columns = df.shape[1] - 2  # exclude derived performance_level / ai_adopter
+    original_columns = df.shape[1] - 1  # exclude derived ai_adopter
     st.markdown(
         f"""
         <div class="sidebar-card">
@@ -1425,11 +1425,11 @@ with st.sidebar:
             </div>
         </div>
         <div class="sidebar-card">
-            <div class="sidebar-heading">Performance Bands</div>
+            <div class="sidebar-heading">Performance Categories</div>
             <div class="sidebar-note">
-                <span class="legend-dot" style="background:#F87171"></span>Low &lt; 60<br>
-                <span class="legend-dot" style="background:#FBBF24"></span>Average 60–&lt;80<br>
-                <span class="legend-dot" style="background:#34D399"></span>High ≥ 80
+                <span class="legend-dot" style="background:#F87171"></span>Low ≤ 50<br>
+                <span class="legend-dot" style="background:#FBBF24"></span>Medium 50.1–75<br>
+                <span class="legend-dot" style="background:#34D399"></span>High &gt; 75
             </div>
         </div>
         <div class="sidebar-card">
