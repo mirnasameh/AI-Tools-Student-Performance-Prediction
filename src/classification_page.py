@@ -1,4 +1,4 @@
-"""Classification page: predict a student's performance level with existing ML models."""
+"""Classification page: predict a student's performance category with existing ML models."""
 
 from __future__ import annotations
 
@@ -82,9 +82,9 @@ def render_classification_page() -> None:
 
     render_page_header(
         "SUPERVISED CLASSIFICATION",
-        "Performance Level Prediction",
+        "Performance Category Prediction",
         (
-            "Predict a student's performance band (Low, Average, or High) from "
+            "Predict a student's performance category (Low, Medium, or High) from "
             "profile, study, AI-usage and prior-performance signals using the "
             "project's existing classification models."
         ),
@@ -399,7 +399,7 @@ def render_classification_page() -> None:
                     )
 
             submitted = st.form_submit_button(
-                "Predict Performance Level",
+                "Predict Performance Category",
                 type="primary",
                 width="stretch",
             )
@@ -524,9 +524,9 @@ def render_classification_page() -> None:
             - **Inputs:** 25 features covering student profile, study habits, AI usage and
               prior academic performance. Target/outcome columns are excluded by the
               existing classification data preparation.
-            - **Target:** Low = `final_score` < 60, Average = 60 to < 80,
-              High = `final_score` ≥ 80. The dataset's legacy
-              `performance_category` column is not used.
+            - **Target:** `performance_category` from the cleaned dataset:
+              Low (`final_score` ≤ 50), Medium (50 < `final_score` ≤ 75),
+              High (`final_score` > 75).
             - **Data split:** 80/20 stratified train–test split
               ({bundle['train_size']:,} train / {test_size:,} test), using the
               project's existing preparation function.

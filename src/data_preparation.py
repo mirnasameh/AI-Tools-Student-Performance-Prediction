@@ -1,6 +1,7 @@
 
 import pandas as pd
 
+from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -9,13 +10,11 @@ from sklearn.pipeline import Pipeline
 
 
 # Dataset location
-from pathlib import Path
-
 ROOT_DIR = Path(__file__).resolve().parents[1]
-
 DATA_PATH = ROOT_DIR / "data" / "cleaned_dataset.xlsx"
+
 # Target column
-TARGET_COLUMN = "final_score"
+TARGET_COLUMN = "performance_category"
 
 
 def load_data():
@@ -41,23 +40,15 @@ def prepare_data():
     # Remove rows with missing target values
     df = df.dropna(subset=[TARGET_COLUMN]).copy()
 
-    # Create classification target
-    df["performance_level"] = pd.cut(
-        df[TARGET_COLUMN],
-        bins=[-float("inf"), 60, 80, float("inf")],
-        labels=["Low", "Average", "High"],
-        right=False
-    )
-
     # Exclude target-related columns and identifiers
     excluded_columns = [
         "student_id",
         "final_score",
         "exam_score",
         "assignment_score",
+        "performance_category",
         "performance_level",
-        "passed",
-        "performance_category"
+        "passed"
     ]
 
     X = df.drop(
@@ -65,7 +56,8 @@ def prepare_data():
         errors="ignore"
     )
 
-    y = df["performance_level"]
+    # Classification target
+    y = df[TARGET_COLUMN]
 
     # Keep only columns with usable data
     X = X.dropna(axis=1, how="all")
@@ -111,6 +103,9 @@ def prepare_data():
     print("\nTraining samples:", len(X_train))
     print("Testing samples:", len(X_test))
 
+    print("\nTarget distribution:")
+    print(y.value_counts())
+
     print("\nNumerical features:", numerical_features)
     print("\nCategorical features:", categorical_features)
 
@@ -121,5 +116,7 @@ def prepare_data():
         y_test,
         preprocessor
     )
+
+
 if __name__ == "__main__":
     prepare_data()

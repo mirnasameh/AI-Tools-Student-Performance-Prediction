@@ -32,16 +32,16 @@ PINK = "#F472B6"
 VIOLET = "#A78BFA"
 SLATE = "#64748B"
 
-PERFORMANCE_LEVELS = ["Low", "Average", "High"]
+PERFORMANCE_LEVELS = ["Low", "Medium", "High"]
 PERFORMANCE_COLORS = {
     "Low": RED,
-    "Average": AMBER,
+    "Medium": AMBER,
     "High": GREEN,
 }
 PERFORMANCE_BAND_RANGES = {
-    "Low": "final_score < 60",
-    "Average": "60 to < 80",
-    "High": "final_score ≥ 80",
+    "Low": "final_score ≤ 50",
+    "Medium": "50 < final_score ≤ 75",
+    "High": "final_score > 75",
 }
 
 PLOTLY_FONT = "'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif"
@@ -131,11 +131,11 @@ def hex_to_rgba(color: str, alpha: float) -> str:
 
 
 def performance_level(score: float) -> str:
-    """Return the project's performance band for a final score."""
-    if score < 60:
+    """Return the project's performance category for a final score."""
+    if score <= 50:
         return "Low"
-    if score < 80:
-        return "Average"
+    if score <= 75:
+        return "Medium"
     return "High"
 
 
@@ -487,8 +487,8 @@ def render_result_card(
                     <div class="score-meter"><span style="width:{meter:.1f}%; background:{color}"></span></div>
                     <div class="score-scale">
                         <span>0</span>
-                        <span style="left:60%">60</span>
-                        <span style="left:80%">80</span>
+                        <span style="left:50%">50</span>
+                        <span style="left:75%">75</span>
                         <span style="left:100%">100</span>
                     </div>
                 </div>
@@ -570,7 +570,7 @@ def render_classification_result_card(
             f"""
             <div class="result-card" style="--band:{color}; --band-soft:{hex_to_rgba(color, 0.15)}">
                 <div class="result-top">
-                    <span class="result-label">Predicted performance level</span>
+                    <span class="result-label">Predicted performance category</span>
                     <span class="result-band">{html_lib.escape(band_range)}</span>
                 </div>
                 <div class="result-value result-value-class">{html_lib.escape(band)}</div>
@@ -595,7 +595,7 @@ def render_classification_result_placeholder() -> None:
                 <div class="placeholder-title">Ready to classify</div>
                 <div class="placeholder-text">
                     Adjust any features across the studio tabs on the left and click
-                    <b>Predict Performance Level</b> to see the predicted band and confidence.
+                    <b>Predict Performance Category</b> to see the predicted category and confidence.
                 </div>
             </div>
             """
@@ -623,8 +623,8 @@ def render_band_guide_card() -> None:
             f"""
             <div class="panel band-guide-panel">
                 <div class="panel-head">
-                    <div class="panel-title">Performance band definitions</div>
-                    <div class="panel-sub">Target bands derived from final_score</div>
+                    <div class="panel-title">Performance category definitions</div>
+                    <div class="panel-sub">Target classes from performance_category</div>
                 </div>
                 <div class="band-guide-list">{rows_html}</div>
             </div>
